@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XSAN SYSTEM V3 | FREE DARI RAJA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&family=Orbitron:wght@400;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --xsan-bg: #050505;
+            --xsan-neon: #00f2ff;
+            --xsan-danger: #ff0055;
+            --xsan-card: rgba(15, 15, 15, 0.9);
+            --xsan-text: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Fira Code', monospace;
+            background: var(--xsan-bg);
+            color: var(--xsan-text);
+            margin: 0; overflow-x: hidden;
+            background-image: linear-gradient(rgba(0, 242, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 242, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .header {
+            padding: 20px; text-align: center; border-bottom: 2px solid var(--xsan-neon);
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.2); background: #000;
+        }
+        .header h1 {
+            font-family: 'Orbitron', sans-serif; margin: 0; font-size: 24px;
+            letter-spacing: 5px; text-shadow: 0 0 10px var(--xsan-neon);
+        }
+
+        .nav-grid {
+            display: grid; grid-template-columns: 1fr 1fr 1fr;
+            background: #000; border-bottom: 1px solid #333;
+        }
+        .nav-item {
+            padding: 15px; text-align: center; cursor: pointer; font-size: 11px;
+            text-transform: uppercase; transition: 0.3s; color: #555;
+        }
+        .nav-item.active {
+            color: var(--xsan-neon); background: rgba(0, 242, 255, 0.1);
+            border-bottom: 3px solid var(--xsan-neon);
+        }
+
+        .container { padding: 20px; display: none; animation: fadeIn 0.4s ease; }
+        .container.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .power-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .btn-xsan {
+            padding: 15px; border: 1px solid var(--xsan-neon); background: transparent;
+            color: var(--xsan-neon); font-family: 'Orbitron', sans-serif; cursor: pointer;
+            transition: 0.3s; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+            font-size: 12px;
+        }
+        .btn-xsan:disabled { opacity: 0.5; cursor: wait; }
+        .btn-xsan:hover:not(:disabled) { background: var(--xsan-neon); color: #000; box-shadow: 0 0 15px var(--xsan-neon); }
+        .btn-kill { border-color: var(--xsan-danger); color: var(--xsan-danger); }
+        .btn-kill:hover:not(:disabled) { background: var(--xsan-danger); color: #000; box-shadow: 0 0 15px var(--xsan-danger); }
+
+        .terminal {
+            background: #000; border: 1px solid #333; padding: 15px;
+            height: 180px; overflow-y: auto; font-size: 11px; color: #00ff00;
+            box-shadow: inset 0 0 10px rgba(0, 255, 0, 0.1); margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .card { background: var(--xsan-card); border: 1px solid #222; padding: 20px; margin-bottom: 20px; }
+        input {
+            width: 100%; padding: 12px; background: #000; border: 1px solid #444;
+            color: var(--xsan-neon); margin-bottom: 15px; box-sizing: border-box; outline: none;
+            font-family: 'Fira Code', monospace;
+        }
+
+        .tag { font-size: 10px; color: #444; text-align: center; display: block; margin-top: 10px; padding-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>XSAN SYSTEM V3</h1>
+        <div id="connection-status" style="font-size: 9px; color: #777; margin-top: 5px;">[ STATUS: STANDBY ]</div>
+    </div>
+
+    <div class="nav-grid">
+        <div class="nav-item active" onclick="switchTab(event, 'core')">Power</div>
+        <div class="nav-item" onclick="switchTab(event, 'deploy')">Injector</div>
+        <div class="nav-item" onclick="switchTab(event, 'config')">Settings</div>
+    </div>
+
+    <div id="core" class="container active">
+        <div class="power-grid">
+            <button class="btn-xsan" id="btn-start" onclick="run('start')">START</button>
+            <button class="btn-xsan" id="btn-restart" onclick="run('restart')">REBOOT</button>
+            <button class="btn-xsan btn-kill" id="btn-stop" onclick="run('stop')">STOP</button>
+            <button class="btn-xsan btn-kill" id="btn-kill" onclick="run('kill')">KILL</button>
+        </div>
+
+        <div class="terminal" id="terminal">
+            [SYS] Initializing XSAN protocols...<br>
+            [SYS] Ready to bridge with xanthea.pteeroodactyl.biz.id<br>
+            [SYS] Awaiting operator command_
+        </div>
+
+        <div class="card">
+            <label style="font-size: 10px; color: var(--xsan-neon); letter-spacing: 1px;">WHATSAPP PAIRING</label>
+            <input type="number" id="waNum" placeholder="628xxxxxx">
+            <button class="btn-xsan" style="width: 100%;" onclick="pairWA()">SEND PAIRING SIGNAL</button>
+        </div>
+    </div>
+
+    <div id="deploy" class="container">
+        <div class="card">
+            <h3 style="font-family: 'Orbitron'; font-size: 14px; color: var(--xsan-neon);">VIRTUAL INJECTOR</h3>
+            <input type="file" id="xsanFile" style="display:none" onchange="fileUp()">
+            <div onclick="document.getElementById('xsanFile').click()" style="border: 1px dashed #444; padding: 40px; text-align: center; cursor: pointer; color: #666;" id="dropZone">
+                [ TAP TO BROWSE FILES ]
+            </div>
+            <button class="btn-xsan" style="width:100%; margin-top:20px;" onclick="alert('Module injection ready. Ensure API Key has file permissions.')">INJECT MODULE</button>
+        </div>
+    </div>
+
+    <div id="config" class="container">
+        <div class="card">
+            <h3 style="font-family: 'Orbitron'; font-size: 14px; color: var(--xsan-neon);">CREDENTIALS</h3>
+            <label style="font-size: 10px;">AUTH_KEY (PROTECTED)</label>
+            <input type="password" value="••••••••••••••••••••" disabled>
+            <label style="font-size: 10px;">INSTANCE_ID</label>
+            <input type="text" value="f4c582e8" disabled>
+        </div>
+        <div class="card" style="border-color: #333; font-size: 10px; color: #555;">
+            NODE: Pterodactyl v1.x<br>
+            DEPLOYER: XSANZ<br>
+            SECURE_MODE: ENABLED (CORS BYPASS)
+        </div>
+    </div>
+
+    <span class="tag">XSAN SYSTEM V3.0 © 2025 | DEPLOYED VIA GITHUB</span>
+
+    <script>
+        const API = {
+            url: "https://xanthea.pteeroodactyl.biz.id",
+            id: "f4c582e8",
+            key: "Ptlc_ecPIlqMsmYkmcoQa6tLQoxpzGDmaaA4wfRYgNk6nzmI"
+        };
+
+        function switchTab(e, id) {
+            document.querySelectorAll('.container').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(t => t.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            e.currentTarget.classList.add('active');
+        }
+
+        function writeTerm(msg, type = 'SYS') {
+            const t = document.getElementById('terminal');
+            t.innerHTML += `<br>[${type}] ${msg}`;
+            t.scrollTop = t.scrollHeight;
+        }
+
+        async function run(sig) {
+            const btns = document.querySelectorAll('.btn-xsan');
+            btns.forEach(b => b.disabled = true);
+            document.getElementById('connection-status').innerText = "[ STATUS: PROCESSING ]";
+            document.getElementById('connection-status').style.color = "var(--xsan-neon)";
+
+            writeTerm(`Sending signal: ${sig.toUpperCase()}...`);
+
+            try {
+                const response = await fetch(`${API.url}/api/client/servers/${API.id}/power`, {
+                    method: 'POST',
+                    headers: { 
+                        'Authorization': `Bearer ${API.key}`, 
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/vnd.pterodactyl.v1+json'
+                    },
+                    body: JSON.stringify({ signal: sig })
+                });
+
+                if (response.status === 204 || response.ok) {
+                    writeTerm(`${sig.toUpperCase()} signal accepted.`, 'OK');
+                } else if (response.status === 403) {
+                    writeTerm(`Error 403: API Key lacks permission.`, 'ERR');
+                } else if (response.status === 404) {
+                    writeTerm(`Error 404: Server ID ${API.id} not found.`, 'ERR');
+                } else {
+                    writeTerm(`Failed: Server responded with code ${response.status}`, 'ERR');
+                }
+            } catch (error) {
+                writeTerm(`Connection blocked. (CORS/Network Issue)`, 'BLOCK');
+                console.error(error);
+            } finally {
+                btns.forEach(b => b.disabled = false);
+                document.getElementById('connection-status').innerText = "[ STATUS: STANDBY ]";
+                document.getElementById('connection-status').style.color = "#777";
+            }
+        }
+
+        function pairWA() {
+            const n = document.getElementById('waNum').value;
+            if(!n) return writeTerm("Input required.", "ERR");
+            writeTerm(`Pairing signal triggered for +${n}`, "XSAN");
+        }
+
+        function fileUp() {
+            const f = document.getElementById('xsanFile').files[0];
+            if(f) {
+                document.getElementById('dropZone').innerText = `SELECTED: ${f.name.toUpperCase()}`;
+                document.getElementById('dropZone').style.color = "var(--xsan-neon)";
+            }
+        }
+    </script>
+</body>
+</html>
